@@ -1,0 +1,569 @@
+:root {
+    --text: #fff;
+    --muted: #999;
+    --accent: #00ff9d;
+    --accent-2: #00b8ff;
+    /* Add wheel segment colors with high contrast */
+    --wheel-color-1: #FF5252;  /* Red */
+    --wheel-color-2: #4CAF50;  /* Green */
+    --wheel-color-3: #2196F3;  /* Blue */
+    --wheel-color-4: #FFC107;  /* Yellow */
+    --wheel-color-5: #9C27B0;  /* Purple */
+    --wheel-color-6: #FF9800;  /* Orange */
+    --wheel-color-7: #00BCD4;  /* Cyan */
+    --wheel-color-8: #E91E63;  /* Pink */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    background-image: url('home-bg.png');
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    color: var(--text);
+}
+
+.home-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.main-title {
+    font-size: 48px;
+    margin-bottom: 40px;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.home-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+    max-width: 800px;
+    width: 90%;
+}
+
+.mode-button {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 10px;
+    padding: 30px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    color: #333;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.mode-button:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 1);
+}
+
+.container {
+    display: none;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.back-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.mode-container {
+    display: none;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+}
+
+/* Update wheel styling */
+.wheel-wrap {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    max-width: 100%;
+    margin: 0;
+}
+
+canvas {
+    display: block;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    width: 100%;
+    height: 100%;
+    /* Add contrast for wheel segments */
+    border: 2px solid rgba(255,255,255,0.1);
+}
+
+.container{
+  width:100%;
+  max-width:1100px;
+  border-radius:14px;
+  padding:20px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  box-shadow: 0 8px 30px rgba(2,17,48,0.6);
+  backdrop-filter: blur(6px);
+}
+
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+header h1{
+  margin:0;
+  font-size:32px;
+  text-align:center;
+  color:#fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+.subtitle{margin:0;color:var(--muted);font-size:13px}
+
+main{display:flex;gap:20px;align-items:flex-start}
+.left{flex:1;display:flex;flex-direction:column;align-items:center}
+.right{width:320px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+
+.wheel-wrap{position:relative;width:500px;height:500px;max-width:100%}
+canvas{display:block;border-radius:50%;background:transparent;box-shadow: 0 8px 30px rgba(0,0,0,0.4)}
+.pointer{
+  position:absolute;
+  top:8px;left:50%;
+  transform:translateX(-50%);
+  font-size:28px;color:var(--accent);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  pointer-events:none;
+}
+
+.controls-bottom{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{cursor:pointer;border:0;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.03);color:var(--text);font-weight:600}
+button.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#002b3a}
+button.danger{background:rgba(255,0,0,0.12);color:#ffdddd}
+#result{margin-top:10px;color:var(--muted)}
+
+.input-row{display:flex;gap:8px;margin-bottom:12px}
+.input-row input{flex:1;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+.names-list{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
+.names-list li{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:6px;margin-bottom:6px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+.names-list button{padding:6px 8px;border-radius:6px;background:rgba(0,0,0,0.12);font-size:13px}
+.samples{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.samples .sample{padding:6px 8px;font-size:13px}
+
+.note{margin-top:12px;color:var(--muted);font-size:12px}
+
+footer{margin-top:14px;text-align:center;color:var(--muted);font-size:12px}
+@media (max-width:880px){
+  main{flex-direction:column}
+  .right{width:100%}
+}
+
+/* Home/menu screen (duplicate block removed — the later #home-screen full-screen rule is used) */
+/* (original centered .home-screen block removed to avoid conflicts) */
+
+/* camera */
+.cam-wrap{
+  position: relative;
+  width: 500px;
+  height: 360px;
+  max-width: 100%;
+  background: #000;
+  border-radius: 16px;
+  z-index: 60;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  padding: 28px;
+}
+.home-title{font-size:28px;color:#001; margin:0 0 6px 0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3))}
+.home-grid{display:grid;grid-template-columns:repeat(2,220px);gap:18px}
+.home-card{
+  width:220px;height:110px;border-radius:18px;border:6px solid rgba(255,255,255,0.06);
+  background:linear-gradient(180deg,#ffd7e6,#ff9fc4);
+  color:#27061a;font-weight:700;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* small home hint */
+.home-hint{color:rgba(0,0,0,0.6);font-size:12px}
+
+/* home button */
+.home-btn{position:fixed;left:16px;top:16px;z-index:70;background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;border:0;color:var(--text);font-weight:700;cursor:pointer}
+
+/* Full-screen home overlay so nothing shows behind it */
+#home-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-image: url('home-bg.png');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Title on home screen */
+.freydomizer-title {
+    color: white;
+    font-size: 48px;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Home overlay grid for cards */
+.home-overlay {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+    max-width: 800px;
+    width: 90%;
+}
+
+/* Style the home cards */
+.home-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 10px;
+    padding: 30px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.home-card:hover {
+    transform: scale(1.05);
+}
+
+/* Hide main content when home screen is visible */
+.home-screen:not([hidden]) + .container {
+    display: none;
+}
+
+/* camera */
+.cam-wrap{
+  position: relative;
+  width: 500px;
+  height: 360px;
+  max-width: 100%;
+  background: #000;
+  border-radius: 16px;
+  z-index: 60;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  padding: 28px;
+}
+#cam-video{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  transition: transform 1s ease;
+}
+.cam-focus{
+  position: absolute;
+  border: 4px solid #ffeb3b;
+  box-shadow: 0 0 20px rgba(255,235,59,0.5);
+  border-radius: 6px;
+  pointer-events: none;
+}
+#cam-capture{ display: none; }
+
+/* tweak existing wheel sizing to allow shared canvas */
+.wheel-wrap{position:relative;width:500px;height:500px;max-width:100%}
+
+/* keep other existing rules (buttons, names list etc) */
+
+/* back button style */
+.back-btn{
+  position:fixed;
+  left:78px;
+  top:16px;
+  z-index:75;
+  background:rgba(255,255,255,0.06);
+  border-radius:8px;
+  padding:8px 10px;
+  border:0;
+  color:var(--text);
+  font-weight:700;
+  cursor:pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+
+/* home overlay container uses full-screen area as reference for absolute placement */
+.home-overlay{
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block; /* no grid — we'll position absolutely */
+  pointer-events: none; /* let children opt-in */
+}
+
+/* --- HOME OVERLAY: use viewport as reference and precise centers --- */
+#home-screen{
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: url('./home-bg.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* one reliable home-overlay definition (100vw/100vh so % left/top align to viewport) */
+.home-overlay{
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  pointer-events: none; /* children opt-in */
+}
+
+/* base card — absolute and centered by transform */
+.home-card{
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  width: 220px;
+  height: 110px;
+  min-width: 160px;
+  min-height: 80px;
+  border-radius: 18px;
+  border: 6px solid rgba(255,255,255,0.06);
+  background: linear-gradient(180deg,#ffd7e6,#ff9fc4);
+  color:#27061a;
+  font-weight:700;
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 8px 20px rgba(0,0,0,0.25);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.home-card:hover{ transform: translate(-50%,-50%) translateY(-6px); box-shadow: 0 14px 30px rgba(0,0,0,0.35); }
+
+/* Precise centers for each pink box (tested values) */
+.home-card.pos-1{ left: 34%; top: 20%; }  /* top-left - center */
+.home-card.pos-2{ left: 66%; top: 20%; }  /* top-right - center */
+.home-card.pos-3{ left: 34%; top: 62%; }  /* bottom-left - center */
+.home-card.pos-4{ left: 66%; top: 62%; }  /* bottom-right - center */
+
+/* prevent page scroll while home overlay is open
+   (script must add/remove the `home-open` class on <body>) */
+body.home-open{
+  overflow: hidden;
+  height: 100vh;
+  padding: 0;
+}
+
+/* responsive fallbacks */
+@media (max-width:900px){
+  .home-card{ width: 200px; height: 96px; font-size:16px; }
+  .home-card.pos-1{ left:50%; top:32%; }
+  .home-card.pos-2{ left:50%; top:44%; }
+  .home-card.pos-3{ left:50%; top:56%; }
+  .home-card.pos-4{ left:50%; top:68%; }
+}
+@media (max-width:480px){
+  .home-card{ position: static; width: calc(100% - 48px); margin: 12px auto; transform:none; display:block; pointer-events:auto; }
+  .home-overlay{ padding: 20px; box-sizing: border-box; display:block; align-items:center; justify-content:center; }
+}
+
+/* --- Mode visibility helpers --- */
+/* Mode-specific panels are hidden by default; shown only when the corresponding body class is present */
+.cam-wrap, /* camera UI */ 
+.palette-panel, /* if you have a palette block wrapper */
+#time-mode /* time mode wrapper */ {
+  display: none;
+}
+
+/* show panels only when body gets a mode- class */
+body.mode-cam .cam-wrap { display: block; }
+body.mode-palette .palette-panel { display: block; }
+body.mode-time #time-mode { display: block; }
+
+/* Ensure home overlay is only visible when explicitly opened (script toggles .home-open) */
+#home-screen { display: none; }
+body.home-open #home-screen { display: flex !important; }
+
+/* wheel-only tweaks: center the container and prevent any other overlays */
+body.mode-wheel{
+  overflow: hidden;
+  height: 100vh;
+}
+/* keep the main container centered and limit width for focused wheel view */
+body.mode-wheel .container{
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 18px;
+  box-shadow: none;
+  background: transparent;
+}
+/* hide any camera/palette/time artifacts */
+body.mode-wheel .cam-wrap,
+body.mode-wheel .palette-panel,
+body.mode-wheel #time-mode,
+body.mode-wheel .frame,
+body.mode-wheel .app-frame {
+  display: none !important;
+}
+
+/* ensure right panel (names add/remove) is visible in wheel mode — if you want it visible */
+body.mode-wheel .right { display: block; width: 320px; }
+
+/* if you want a purely wheel + small names list: center wheel area in left */
+body.mode-wheel .left { flex: 1; display: flex; align-items: flex-start; justify-content: center; }
+
+/* ensure the full-screen home overlay sits above everything only when open */
+body.home-open { overflow: hidden; }
+
+/* Time mode mailbox */
+.mailbox {
+  width: 200px;
+  height: 200px;
+  background: url('mailbox.png') no-repeat center;
+  background-size: contain;
+  margin: 20px auto;
+  position: relative;
+}
+
+.shake {
+  animation: shake 0.5s infinite;
+}
+
+.letter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  font-size: 24px;
+  font-weight: bold;
+  animation: popIn 0.5s ease-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+@keyframes popIn {
+  from { transform: translate(-50%, -50%) scale(0); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.mode-container {
+    display: none;
+    padding: 20px;
+}
+
+.time-box {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.shaking {
+    animation: shake 0.5s infinite;
+}
+
+.camera-container {
+    position: relative;
+    width: 640px;
+    height: 480px;
+    margin: 0 auto;
+}
+
+#camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease-in-out;
+}
+
+.palette-wheel {
+    background-image: url('Palette-Wheel.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* Update layout styles */
+.wheel-container {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.wheel-wrap {
+    flex: 1;
+    position: relative;
+    width: 500px;
+    height: 500px;
+    max-width: 100%;
+    margin: 0;
+}
+
+.names-control {
+    width: 250px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Center the result text */
+#result {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+/* Center the control buttons */
+.controls-bottom {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}

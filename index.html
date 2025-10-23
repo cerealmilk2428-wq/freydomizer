@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FREYDOMIZER</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Home Screen -->
+    <div id="home-screen" class="home-screen">
+        <h1 class="main-title">FREYDOMIZER</h1>
+        <div class="home-options">
+            <button class="mode-button" data-mode="wheel">Wheel of Names</button>
+            <button class="mode-button" data-mode="time">Time Pick</button>
+            <button class="mode-button" data-mode="palette">Palette</button>
+            <button class="mode-button" data-mode="camera">Camera</button>
+        </div>
+    </div>
+
+    <!-- Mode Containers -->
+    <div class="container">
+        <button id="back-button" class="back-btn">← Back</button>
+
+        <!-- Wheel Mode -->
+        <div id="wheel-container" class="mode-container wheel-container">
+            <div class="wheel-wrap">
+                <canvas id="wheel" width="500" height="500"></canvas>
+                <div class="pointer">▼</div>
+                <div class="controls-bottom">
+                    <button id="spin-button" class="primary">Spin</button>
+                    <button id="randomize-button">Randomize</button>
+                    <button id="clear-button" class="danger">Clear All</button>
+                </div>
+                <p id="result">Result: <strong id="result-name">—</strong></p>
+            </div>
+            
+            <div class="names-control">
+                <div class="input-row">
+                    <input id="name-input" placeholder="Enter name (press Enter or Add)" />
+                    <button id="add-button">Add Name</button>
+                </div>
+                <ul id="names-list" class="names-list"></ul>
+            </div>
+        </div>
+
+        <!-- Time Pick Mode -->
+        <div id="time-container" class="mode-container">
+            <div class="time-box">
+                <input type="number" id="shake-duration" min="1" max="10" value="3" placeholder="Shake duration (seconds)">
+                <div class="mailbox">
+                    <div id="name-container" class="name-container"></div>
+                </div>
+                <button id="time-start" class="primary">Start</button>
+                <div id="timer-display"></div>
+                <div id="picked-name"></div>
+            </div>
+        </div>
+
+        <!-- Palette Mode -->
+        <div id="palette-container" class="mode-container">
+            <div class="wheel-wrap">
+                <canvas id="palette-wheel" width="500" height="500"></canvas>
+                <div class="pointer">▼</div>
+                <button id="palette-spin" class="primary">Spin</button>
+            </div>
+        </div>
+
+        <!-- Camera Mode -->
+        <div id="camera-container" class="mode-container">
+            <video id="camera-video" autoplay playsinline></video>
+            <div class="camera-controls">
+                <button id="camera-start" class="primary">Start Camera</button>
+                <button id="camera-capture" class="primary" disabled>Pick Random</button>
+                <button id="camera-stop" class="danger" disabled>Stop Camera</button>
+            </div>
+            <div id="camera-result"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
