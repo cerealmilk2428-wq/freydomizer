@@ -7,23 +7,113 @@
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+    <!-- Introduction Screen -->
+    <div id="intro-screen" class="intro-screen">
+        <div class="intro-card">
+            <button id="groupmates-btn" class="groupmates-btn" aria-expanded="false" aria-controls="groupmates-panel">Groupmates</button>
+            <div id="groupmates-panel" class="groupmates-panel" hidden>
+                <button id="groupmates-close" class="bb-close" aria-label="Close">✕</button>
+                <div class="gp-content">
+                    <h3>Credits</h3>
+                    <ul>
+                        <li>Labitad</li>
+                        <li>Micayabas</li>
+                        <li>Cayon</li>
+                        <li>Alferez</li>
+                        <li>Concon</li>
+                        <li>Trisana</li>
+                        <li>Rodriguez</li>
+                        <li>Pantonial</li>
+                        <li>Dosdos</li>
+                        <li>Mendoza</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Inline ACT logo SVG (keeps layout consistent and avoids external image file) -->
+            <div class="logo-row">
+            <svg class="logo" viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="false" role="img">
+                <defs>
+                    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0b66b0" />
+                        <stop offset="100%" stop-color="#024a86" />
+                    </linearGradient>
+                </defs>
+                <!-- simple bird mark -->
+                <path d="M42 18c8-6 22-10 30-2 6 6 8 14 4 18-6 6-18 2-28-6 6 8 2 22-10 24-6 1-12-2-14-6 2 0 6-6 18-10 2-8-2-18 0-18z" fill="#0b66b0" transform="translate(0,6)" />
+                <!-- ACT wordmark -->
+                <text x="70" y="80" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="56" fill="url(#g1)">ACT</text>
+            </svg>
+            <div class="subtitle">Students presents...</div>
+            </div>
+            <div class="title"><span class="t1">FREY</span><span class="t2">DOMIZER</span></div>
+            <button id="enter-button" class="enter-button start-btn">Start</button>
+        </div>
+    </div>
+
     <!-- Home Screen -->
-    <div id="home-screen" class="home-screen">
-        <h1 class="main-title">FREYDOMIZER</h1>
-        <div class="home-options">
-            <button class="mode-button" data-mode="wheel">Wheel of Names</button>
-            <button class="mode-button" data-mode="time">Time Pick</button>
-            <button class="mode-button" data-mode="palette">Palette</button>
-            <button class="mode-button" data-mode="camera">Camera</button>
+    <div id="home-screen" class="home-screen" style="display: none;">
+        <div class="home-panel">
+            <h1 class="main-title"><span class="t1">FREY</span><span class="t2">DOMIZER</span></h1>
+            <div class="home-options">
+                <button class="mode-button" data-mode="wheel">Wheel of names</button>
+                <button class="mode-button" data-mode="camera">PickAFace</button>
+                <button class="mode-button" data-mode="time">TickSelect</button>
+                <button class="mode-button" data-mode="palette">PallettePick</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Simplified Wheel screen: replica of the home screen (blue margins) with an inner white panel -->
+    <div id="wheel-screen" class="home-screen" style="display:none;">
+        <div class="home-panel">
+            <button id="wheel-back" class="back-icon" aria-label="Back">←</button>
+            <div class="wheel-layout">
+                <div class="wheel-area">
+                    <canvas id="wheel-large" width="600" height="600"></canvas>
+                    <div class="large-pointer" aria-hidden="true"></div>
+                    <div class="wheel-controls-large">
+                        <button id="spin-large" class="troll-btn" aria-label="Spin">Spin</button>
+                        <button id="troll-large" class="troll-btn troll" aria-label="Troll Spin">Troll</button>
+                    </div>
+                    <div class="spin-range">
+                        <div class="range-track"><div class="range-knob"></div></div>
+                    </div>
+                </div>
+
+                <div class="notebook">
+                    <div class="notebook-controls">
+                        <div class="input-row">
+                            <input id="name-input-large" placeholder="Enter name (press Enter or Add)" />
+                            <button id="add-button-large">Add</button>
+                        </div>
+                        <button id="randomize-large" class="randomize-btn">RANDOMIZE</button>
+                    </div>
+                    <div id="names-notebook-large" class="names-notebook">
+                        <!-- names list will render here -->
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Mode Containers -->
     <div class="container">
-        <button id="back-button" class="back-btn">← Back</button>
+        <button id="back-button" class="back-icon" aria-label="Back">←</button>
+        <!-- Winner section: picked name will slide/walk into this slot -->
+        <div id="winner-section" class="winner-section" aria-live="polite">
+            <div id="winner-slot" class="winner-slot" aria-hidden="true"></div>
+        </div>
 
         <!-- Wheel Mode -->
         <div id="wheel-container" class="mode-container wheel-container">
+            <div class="names-control">
+                <div class="input-row">
+                    <input id="name-input" placeholder="Enter name (press Enter or Add)" />
+                    <button id="add-button">Add Name</button>
+                </div>
+                <ul id="names-list" class="names-list"></ul>
+            </div>
+            
             <div class="wheel-wrap">
                 <canvas id="wheel" width="500" height="500"></canvas>
                 <div class="pointer">▼</div>
@@ -34,50 +124,228 @@
                 </div>
                 <p id="result">Result: <strong id="result-name">—</strong></p>
             </div>
-            
-            <div class="names-control">
-                <div class="input-row">
-                    <input id="name-input" placeholder="Enter name (press Enter or Add)" />
-                    <button id="add-button">Add Name</button>
+
+            <!-- New wheel controls: spin strength, spin-to-index, sound toggle and history -->
+            <div id="wheel-controls" class="wheel-controls">
+                <div class="control-row">
+                    <label for="spin-strength">Spin Strength</label>
+                    <input id="spin-strength" type="range" min="1" max="10" value="6" />
+                    <span id="spin-strength-val">6</span>
                 </div>
-                <ul id="names-list" class="names-list"></ul>
+                <div class="control-row">
+                    <label for="spin-target">Spin To Index (debug)</label>
+                    <input id="spin-target" type="number" min="0" value="0" style="width:80px;" />
+                    <button id="spin-to-index">Spin To</button>
+                </div>
+                <div class="control-row">
+                    <label><input id="tick-sound-toggle" type="checkbox" checked /> Tick Sound</label>
+                    <label style="margin-left:12px"><input id="spin-a11y" type="checkbox" /> Keyboard: Space to spin</label>
+                </div>
+                <!-- Winner history removed: replaced by animated winner reveal -->
             </div>
         </div>
 
-        <!-- Time Pick Mode -->
-        <div id="time-container" class="mode-container">
-            <div class="time-box">
-                <input type="number" id="shake-duration" min="1" max="10" value="3" placeholder="Shake duration (seconds)">
-                <div class="mailbox">
-                    <div id="name-container" class="name-container"></div>
-                </div>
-                <button id="time-start" class="primary">Start</button>
-                <div id="timer-display"></div>
-                <div id="picked-name"></div>
-            </div>
-        </div>
+                <!-- Time Pick Mode (redesigned) -->
+                <div id="time-container" class="mode-container">
+                    <div class="time-grid">
+                        <button id="time-back" class="back-icon" aria-label="Back">←</button>
+                        <div class="time-left">
+                            <!-- Circular progress ring -->
+                            <div class="ring-wrap">
+                                <svg id="time-ring" viewBox="0 0 400 400" width="800" height="800">
+                                    <defs>
+                                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#00ff9d" />
+                                            <stop offset="100%" stop-color="#00b8ff" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Outer decorative ring matching home accent -->
+                                    <circle id="time-ring-outer" cx="200" cy="200" r="194" stroke="#0a57b5" stroke-width="20" fill="transparent" />
+                                    <!-- Background plate for progress ring -->
+                                    <circle cx="200" cy="200" r="170" stroke="#f3f6fb" stroke-width="20" fill="#fff" />
+                                    <!-- animated progress ring (kept for JS control) -->
+                                    <circle id="time-ring-progress" cx="200" cy="200" r="170" stroke="url(#ringGrad)" stroke-width="18" fill="transparent" stroke-linecap="round" transform="rotate(-90 200 200)" stroke-dasharray="1068.1415" stroke-dashoffset="1068.1415" />
+                                    <!-- Clock drawing in center -->
+                                    <g id="time-clock" transform="translate(200,200)">
+                                        <circle r="60" fill="#fff" stroke="#111" stroke-width="4"></circle>
+                                        <line id="time-hand-min" x1="0" y1="0" x2="0" y2="-110" stroke="#111" stroke-width="6" stroke-linecap="round"></line>
+                                        <line id="time-hand-sec" x1="0" y1="0" x2="55" y2="-55" stroke="#111" stroke-width="3" stroke-linecap="round"></line>
+                                    </g>
+                                    <text id="time-ring-text" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#073a5a" font-size="28" style="display:none">3</text>
+                                </svg>
+                                        <div class="clock-icon" aria-hidden="true" style="display:none">🕒</div>
+                            </div>
 
-        <!-- Palette Mode -->
+                            <div class="time-controls">
+                                <div class="input-row">
+                                    <label>Duration (sec)</label>
+                                    <input type="number" id="shake-duration" min="1" max="99" value="3" />
+                                </div>
+                                <div class="input-row">
+                                    <label>Winners</label>
+                                    <input type="number" id="time-winner-count" min="1" max="10" value="1" style="width:80px;" />
+                                </div>
+                                <div class="input-row">
+                                    <button id="time-start" class="primary">Start</button>
+                                    <button id="time-pause">Pause</button>
+                                    <button id="time-reset" class="danger">Reset</button>
+                                </div>
+                                <div class="input-row">
+                                    <label><input type="checkbox" id="time-sound" checked /> Beep per second</label>
+                                    <label style="margin-left:12px"><input type="checkbox" id="time-exclude" /> Exclude picked</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="time-right">
+                            <div class="binder-holes" aria-hidden="true">
+                                <div class="hole"></div>
+                                <div class="hole"></div>
+                                <div class="hole"></div>
+                                <div class="hole"></div>
+                                <div class="hole"></div>
+                                <div class="hole"></div>
+                            </div>
+                            <div class="input-row">
+                                <input id="time-name-input" placeholder="Enter name (press Enter or Add)" />
+                                <button id="time-add-btn">Add Name</button>
+                            </div>
+                            <!-- Removed Randomize / Clear per user request -->
+                            <!-- "Use top N names" removed: picker now uses all names -->
+
+                            <div style="margin-top:12px;">
+                                <ul id="time-names-list" class="names-list"></ul>
+                            </div>
+
+                            <!-- Winner history removed: winner will be revealed with animated text -->
+                            <div class="big-actions">
+                                <button class="plus" id="time-plus-action" title="Add">+</button>
+                                <button class="cross" id="time-clear-action" title="Clear">×</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+        <!-- Palette Mode (redesigned UI - markup only) -->
         <div id="palette-container" class="mode-container">
-            <div class="wheel-wrap">
-                <canvas id="palette-wheel" width="500" height="500"></canvas>
-                <div class="pointer">▼</div>
-                <button id="palette-spin" class="primary">Spin</button>
+            <div class="palette-panel">
+                <h2 class="palette-title">PalettePick</h2>
+                <div class="palette-inner">
+                    <div class="palette-swatches" role="list">
+                        <button class="palette-swatch" data-color="#C8144A" aria-label="Color 1" style="background:#C8144A"></button>
+                        <button class="palette-swatch" data-color="#121C73" aria-label="Color 2" style="background:#121C73"></button>
+                        <button class="palette-swatch" data-color="#F7B500" aria-label="Color 3" style="background:#F7B500"></button>
+                        <button class="palette-swatch" data-color="#00C853" aria-label="Color 4" style="background:#00C853"></button>
+                        <button class="palette-swatch" data-color="#FF3B30" aria-label="Color 5" style="background:#FF3B30"></button>
+                        <button class="palette-swatch" data-color="#707070" aria-label="Color 6" style="background:#707070"></button>
+                    </div>
+
+                    <div class="palette-right">
+                        <div class="palette-preview" aria-live="polite" aria-label="Selected color preview">
+                            <div class="palette-preview-inner" style="background:#000"></div>
+                            <div class="palette-hex">#000000</div>
+                        </div>
+
+                        <div class="palette-actions">
+                            <button id="palette-randomize" class="palette-btn" title="Randomize" aria-label="Randomize">
+                                <!-- rotate svg -->
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 12a9 9 0 1 0-2.6 6.1" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3v6h-6" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <button id="palette-confirm" class="palette-btn" title="Confirm" aria-label="Confirm">
+                                <!-- check svg -->
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5" stroke="#012a3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <button id="palette-remove" class="palette-btn" title="Remove" aria-label="Remove color">
+                                <!-- trash svg -->
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V6" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 11v6" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                            <button id="palette-add" class="palette-btn" title="Add" aria-label="Add color">
+                                <!-- plus svg -->
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h14" stroke="#012a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <!-- Camera Mode -->
+        <!-- Camera Mode (temporarily emptied for redesign) -->
         <div id="camera-container" class="mode-container">
-            <video id="camera-video" autoplay playsinline></video>
-            <div class="camera-controls">
-                <button id="camera-start" class="primary">Start Camera</button>
-                <button id="camera-capture" class="primary" disabled>Pick Random</button>
-                <button id="camera-stop" class="danger" disabled>Stop Camera</button>
-            </div>
-            <div id="camera-result"></div>
+            <div class="camera-empty">PickAFace redesign in progress — content removed temporarily.</div>
         </div>
     </div>
 
+        <!-- Wheel tutorial modal -->
+        <div id="wheel-tutorial-overlay" class="tutorial-overlay" hidden>
+            <div class="tutorial-card">
+                <button id="tutorial-close" class="bb-close" aria-label="Close">✕</button>
+                <div class="tutorial-body">
+                    <div class="tutorial-demo">
+                        <canvas id="tutorial-wheel-canvas" width="320" height="320" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="tutorial-text">
+                        <h2>How to use Wheel of Names</h2>
+                        <p>Type the names of your students on the right. When you're ready, press <strong>Spin</strong> to pick a random name. Use the strength slider to control how long it spins.</p>
+                        <label class="tutorial-checkbox"><input id="tutorial-hide-checkbox" type="checkbox" /> Don't show again</label>
+                        <div class="tutorial-actions">
+                            <button id="tutorial-start" class="enter-button start-btn">Begin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time tutorial modal -->
+        <div id="time-tutorial-overlay" class="tutorial-overlay" hidden>
+            <div class="tutorial-card">
+                <button id="time-tutorial-close" class="bb-close" aria-label="Close">✕</button>
+                <div class="tutorial-body">
+                    <div class="tutorial-demo">
+                        <canvas id="tutorial-time-canvas" width="320" height="320" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="tutorial-text">
+                        <h2>How to use TickSelect</h2>
+                        <p>Same as the “Wheel of Names” — type the names of your students. Once finished, set the duration and let the countdown hit zero to pick winners.</p>
+                        <label class="tutorial-checkbox"><input id="time-tutorial-hide-checkbox" type="checkbox" /> Don't show again</label>
+                        <div class="tutorial-actions">
+                            <button id="time-tutorial-start" class="enter-button start-btn">Begin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Palette tutorial modal -->
+        <div id="palette-tutorial-overlay" class="tutorial-overlay" hidden>
+            <div class="tutorial-card">
+                <button id="palette-tutorial-close" class="bb-close" aria-label="Close">✕</button>
+                <div class="tutorial-body">
+                    <div class="tutorial-demo">
+                        <canvas id="tutorial-palette-canvas" width="320" height="320" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="tutorial-text">
+                        <h2>How to use PalettePick</h2>
+                        <p>Choose a color by tapping a swatch or let the picker randomize and reveal a glowing winner. Double-tap a swatch to edit its color.</p>
+                        <label class="tutorial-checkbox"><input id="palette-tutorial-hide-checkbox" type="checkbox" /> Don't show again</label>
+                        <div class="tutorial-actions">
+                            <button id="palette-tutorial-start" class="enter-button start-btn">Begin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Face detection libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow.js/4.11.0/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    
     <script src="script.js"></script>
+    <script src="camera-fix.js"></script>
+    
+    <!-- Confetti container -->
+    <div id="confetti-container" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;"></div>
+    
+    <!-- Big winner display -->
+    <div id="winner-overlay"></div>
+    <div id="winner-text"></div>
 </body>
 </html>
