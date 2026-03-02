@@ -1,0 +1,30 @@
+{
+  "name": "freydomizer-desktop",
+  "version": "0.1.0",
+  "description": "Electron wrapper for Freydomizer (offline-capable)",
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^26.0.0",
+    "electron-builder": "^24.0.0",
+    "@types/node": "^20.11.0"
+  }
+  ,
+  "build": {
+    "appId": "com.freydomizer.app",
+    "productName": "Freydomizer",
+    "files": [
+      "**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    }
+  }
+}

@@ -53,12 +53,17 @@
     <!-- Home Screen -->
     <div id="home-screen" class="home-screen" style="display: none;">
         <div class="home-panel">
+            <button id="website-download-btn" class="primary" style="display:none;">Download</button>
             <h1 class="main-title"><span class="t1">FREY</span><span class="t2">DOMIZER</span></h1>
             <div class="home-options">
                 <button class="mode-button" data-mode="wheel">Wheel of names</button>
                 <button class="mode-button" data-mode="camera">PickAFace</button>
                 <button class="mode-button" data-mode="time">TickSelect</button>
                 <button class="mode-button" data-mode="palette">PallettePick</button>
+            </div>
+            <div class="download-row" style="margin-top:12px;">
+                <button id="download-app-btn" class="primary">Download App</button>
+                <div id="download-list" style="display:inline-block;margin-left:12px;color:#fff;"></div>
             </div>
         </div>
     </div>
@@ -334,15 +339,151 @@
             </div>
         </div>
 
-        <!-- Face detection libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow.js/4.11.0/tf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
-    
-    <script src="script.js"></script>
-    <script src="camera-fix.js"></script>
+        <!-- Face detection libraries: prefer local vendor files for offline Electron builds, fallback to CDN for web -->
+        <script>
+            (function(){
+                function loadScript(src){var s=document.createElement('script');s.src=src;document.head.appendChild(s);} 
+                var isElectron = navigator.userAgent.toLowerCase().includes('electron') || (typeof process !== 'undefined' && process.versions && process.versions.electron);
+                window.isElectron = isElectron;
+                if (isElectron) {
+                    // For packaged app, vendor files should be placed in ./freydomizer-desktop/vendor/
+                    loadScript('./freydomizer-desktop/vendor/tf.min.js');
+                    loadScript('./freydomizer-desktop/vendor/face-api.min.js');
+                } else {
+                    // Try root-local vendor first, otherwise fall back to CDN
+                    fetch('./vendor/tf.min.js', {method:'HEAD'}).then(function(){
+                        loadScript('./vendor/tf.min.js');
+                        return fetch('./vendor/face-api.min.js', {method:'HEAD'});
+                    }).then(function(){
+                        loadScript('./vendor/face-api.min.js');
+                    }).catch(function(){
+                        loadScript('https://cdnjs.cloudflare.com/ajax/libs/tensorflow.js/4.11.0/tf.min.js');
+                        loadScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js');
+                    });
+                }
+            })();
+        </script>
+
+        <script src="script.js"></script>
+        <script src="camera-fix.js"></script>
+        <script>
+            (function(){
+                function el(id){return document.getElementById(id)}
+                async function checkDownloads(){
+                    var list = el('download-list');
+                    if(!list) return;
+                    list.textContent = 'Checking for downloads...';
+
+                    // First try a simple manifest to avoid repeated HEAD checks.
+                    try{
+                        var m = await fetch('freydomizer-desktop/downloads.json', {cache:'no-cache'});
+                        if(m && m.ok){
+                            var data = await m.json();
+                            if(Array.isArray(data) && data.length){
+                                list.innerHTML = '';
+                                data.forEach(function(p){
+                                    var a = document.createElement('a');
+                                    a.href = p; a.textContent = 'Download ' + p.split('/').pop();
+                                    a.style.marginRight = '8px';
+                                    a.className = 'download-link';
+                                    list.appendChild(a);
+                                });
+                                // Create a clear, clickable primary download link for the first installer.
+                                try {
+                                    var first = data[0];
+                                    var primary = document.createElement('a');
+                                    primary.href = encodeURI(first);
+                                    primary.textContent = 'Download ' + first.split('/').pop();
+                                    primary.className = 'download-primary';
+                                    primary.style.marginLeft = '8px';
+                                    primary.target = '_blank';
+                                    primary.rel = 'noopener';
+                                    list.appendChild(primary);
+                                    // Note: automatic clicks after async work can be blocked by browsers — user must click the link.
+                                } catch(e){ console.warn('create-download-link failed', e); }
+                                return;
+                            }
+                        }
+                    }catch(e){ /* manifest missing or invalid; fall back to probing */ }
+
+                    var candidates = [
+                        'freydomizer-desktop/dist/Freydomizer Setup.exe',
+                        'freydomizer-desktop/dist/Freydomizer-Setup.exe',
+                        'freydomizer-desktop/dist/Freydomizer.exe',
+                        'freydomizer-desktop/dist/portable/Freydomizer.exe',
+                        'freydomizer-desktop/dist/win-unpacked/Freydomizer.exe',
+                        'freydomizer-desktop/dist/Freydomizer.zip',
+                        'freydomizer-desktop/dist/Freydomizer-portable.exe'
+                    ];
+                    var found = [];
+                    for(var i=0;i<candidates.length;i++){
+                        try{
+                            var res = await fetch(candidates[i], {method:'HEAD'});
+                            if(res && res.ok){ found.push(candidates[i]); }
+                        }catch(e){/* ignore */}
+                    }
+                    list.innerHTML = '';
+                    if(found.length){
+                        found.forEach(function(p){
+                            var a = document.createElement('a');
+                            a.href = p; a.textContent = 'Download ' + p.split('/').pop();
+                            a.style.marginRight = '8px';
+                            a.className = 'download-link';
+                            list.appendChild(a);
+                        });
+                        // Create a clear, clickable primary download link for the first found installer
+                        try {
+                            var first = found[0];
+                            var primary = document.createElement('a');
+                            primary.href = encodeURI(first);
+                            primary.textContent = 'Download ' + first.split('/').pop();
+                            primary.className = 'download-primary';
+                            primary.style.marginLeft = '8px';
+                            primary.target = '_blank';
+                            primary.rel = 'noopener';
+                            list.appendChild(primary);
+                        } catch(e){ console.warn('create-download-link failed', e); }
+                    } else {
+                        list.innerHTML = 'No packaged downloads found. <a href="freydomizer-desktop/README.md">Build instructions</a>';
+                    }
+                }
+                function showDownloadConfirm(){
+                    var o = el('download-confirm-overlay'); if(!o) return; o.hidden = false; o.setAttribute('aria-hidden','false'); o.querySelector('button[data-action="cancel"]').focus();
+                }
+                function hideDownloadConfirm(){
+                    var o = el('download-confirm-overlay'); if(!o) return; o.hidden = true; o.setAttribute('aria-hidden','true');
+                }
+                document.addEventListener('DOMContentLoaded', function(){
+                    var btn = el('download-app-btn');
+                    var webBtn = el('website-download-btn');
+                    var yes = el('download-confirm-yes');
+                    var no = el('download-confirm-no');
+                    if(window.isElectron){
+                        if(btn) btn.remove();
+                        if(webBtn) webBtn.remove();
+                    } else {
+                        if(btn) btn.style.display = 'none';
+                        if(webBtn){ webBtn.style.display = 'inline-block'; webBtn.addEventListener('click', showDownloadConfirm); }
+                    }
+                    if(yes) yes.addEventListener('click', function(){ hideDownloadConfirm(); checkDownloads(); });
+                    if(no) no.addEventListener('click', function(){ hideDownloadConfirm(); });
+                });
+            })();
+        </script>
     
     <!-- Confetti container -->
     <div id="confetti-container" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;"></div>
+    <!-- Download confirmation modal (web only) -->
+    <div id="download-confirm-overlay" class="confirm-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="confirm-card">
+            <h3>Download Freydomizer?</h3>
+            <p>This will show available installer downloads for the Freydomizer desktop app. Are you sure you want to continue?</p>
+            <div class="confirm-actions">
+                <button id="download-confirm-no" data-action="cancel">Cancel</button>
+                <button id="download-confirm-yes" class="primary">Yes, show downloads</button>
+            </div>
+        </div>
+    </div>
     
     <!-- Big winner display -->
     <div id="winner-overlay"></div>

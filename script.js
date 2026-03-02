@@ -1068,21 +1068,42 @@ if (enterBtn) {
   });
 }
 
-// Initialize with intro screen
+// Initialize UI and intro behavior
 window.addEventListener('DOMContentLoaded', () => {
-    // Start with intro screen visible, home screen hidden
     const introScreen = document.getElementById('intro-screen');
     const homeScreen = document.getElementById('home-screen');
-  if (introScreen) {
-    introScreen.style.display = 'flex';
-    // trigger CSS-sequenced intro animations
-    requestAnimationFrame(() => setTimeout(() => introScreen.classList.add('play'), 60));
-  }
-    if (homeScreen) homeScreen.style.display = 'none';
-    // render initial state
+
+    // Remove any floating mobile toggles/menu from previous experiments so we start clean
+    const oldToggle = document.querySelector('.mobile-layout-toggle'); if (oldToggle) oldToggle.remove();
+    const oldMenu = document.querySelector('.mobile-layout-menu'); if (oldMenu) oldMenu.remove();
+
+    // Detect real mobile (touch + narrow). If detected, apply a clean mobile layout
+    try {
+      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+      const isMobileDevice = isTouch && window.innerWidth <= 820;
+      if (isMobileDevice) {
+        document.body.classList.add('mobile-clean');
+        if (introScreen) introScreen.style.display = 'none';
+        if (homeScreen) { homeScreen.style.display = 'flex'; try { homeScreen.classList.add('play'); } catch(e){} }
+      } else {
+        document.body.classList.remove('mobile-clean');
+        if (introScreen) {
+          introScreen.style.display = 'flex';
+          requestAnimationFrame(() => setTimeout(() => introScreen.classList.add('play'), 60));
+        }
+        if (homeScreen) homeScreen.style.display = 'none';
+      }
+    } catch (e) {
+      if (introScreen) introScreen.style.display = 'flex'; if (homeScreen) homeScreen.style.display = 'none';
+    }
+
+    // render initial state and ensure canvases are drawn for this layout
     renderNames();
     try { drawWheel(); } catch(e) {}
     try { renderNamesNotebookLarge(); } catch(e) {}
+    try { drawTutorialWheel(); } catch(e) {}
+    try { drawTimeTutorial(); } catch(e) {}
+    try { drawPaletteTutorial(); } catch(e) {}
     // Initialize large spin-range control (drag to set spin strength)
     try {
       const track = document.querySelector('.spin-range .range-track');
@@ -1195,6 +1216,121 @@ function playRandomTransition(fromEl, toEl) {
   window.addEventListener('orientationchange', () => {
     if (resizeTimeout) clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(handleResize, 200);
+  });
+})();
+
+// Mobile UI setup: add toggles and compact behavior for small screens
+(function(){
+  function setupMobileUI() {
+    // Treat touch devices with narrow viewports as mobile/tablet for the simplified mobile UI
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+    const isMobile = isTouch && window.innerWidth <= 820;
+    if (isMobile) document.body.classList.add('is-mobile'); else document.body.classList.remove('is-mobile');
+
+    // Apply chosen mobile variant (polished vs compact)
+    try { const pref = localStorage.getItem('mobileLayout_v1') || 'polished'; applyMobileVariant(pref); } catch(e) {}
+
+    // For each wheel container, insert names toggle if missing
+    document.querySelectorAll('.wheel-container').forEach(wc => {
+      const names = wc.querySelector('.names-control');
+      const controls = wc.querySelector('.wheel-controls');
+      // add names toggle button if not present
+      if (names && !wc.querySelector('.names-toggle')) {
+        const btn = document.createElement('button'); btn.className = 'names-toggle'; btn.type='button'; btn.innerHTML = '<span>Names</span><span class="caret">▾</span>';
+        names.classList.add('collapsed');
+        btn.addEventListener('click', () => {
+          const open = names.classList.toggle('open'); names.classList.toggle('collapsed', !open);
+          btn.classList.toggle('open', open);
+          btn.querySelector('.caret').textContent = open ? '▴' : '▾';
+        });
+        wc.insertBefore(btn, names);
+      }
+
+      // add controls toggle button if not present
+      if (controls && !wc.querySelector('.controls-toggle')) {
+        const cb = document.createElement('button'); cb.className = 'controls-toggle'; cb.type='button'; cb.innerHTML = '<span>Controls</span><span class="caret">▾</span>';
+        controls.classList.add('collapsed');
+        cb.addEventListener('click', () => {
+          const open = controls.classList.toggle('open'); controls.classList.toggle('collapsed', !open);
+          cb.classList.toggle('open', open);
+          cb.querySelector('.caret').textContent = open ? '▴' : '▾';
+        });
+        // place after wheel-wrap if present, else at end
+        const wrap = wc.querySelector('.wheel-wrap');
+        if (wrap && wrap.nextSibling) wc.insertBefore(cb, wrap.nextSibling);
+        else wc.appendChild(cb);
+      }
+    });
+  }
+
+  // Initialize on DOM ready and when crossing breakpoints
+  window.addEventListener('DOMContentLoaded', setupMobileUI);
+  let lastMobile = window.innerWidth <= 820;
+  window.addEventListener('resize', () => {
+    const nowMobile = window.innerWidth <= 820;
+    if (nowMobile !== lastMobile) { lastMobile = nowMobile; setupMobileUI(); }
+  });
+  window.addEventListener('orientationchange', () => setTimeout(setupMobileUI, 220));
+})();
+
+// Mobile layout variant handling UI + persistence
+function applyMobileVariant(name){
+  try{
+    document.body.classList.remove('is-mobile-polished','is-mobile-compact');
+    if (!document.body.classList.contains('is-mobile')) return;
+    if (name === 'compact') document.body.classList.add('is-mobile-compact');
+    else document.body.classList.add('is-mobile-polished');
+  }catch(e){}
+}
+
+function createMobileLayoutToggle(){
+  if (!('ontouchstart' in window)) return; // only show on touch devices
+  // avoid duplicate
+  if (document.querySelector('.mobile-layout-toggle')) return;
+  const btn = document.createElement('button'); btn.className = 'mobile-layout-toggle'; btn.setAttribute('aria-label','Mobile layout settings');
+  btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2v2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20v2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.9 4.9l1.4 1.4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.7 17.7l1.4 1.4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12h2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(btn);
+
+  const menu = document.createElement('div'); menu.className = 'mobile-layout-menu'; menu.hidden = true;
+  const polishedBtn = document.createElement('button'); polishedBtn.textContent = 'Polished (default)';
+  const compactBtn = document.createElement('button'); compactBtn.textContent = 'Compact (minimal)';
+  menu.appendChild(polishedBtn); menu.appendChild(compactBtn);
+  document.body.appendChild(menu);
+
+  function refreshMenu(){
+    const cur = localStorage.getItem('mobileLayout_v1') || 'polished';
+    polishedBtn.classList.toggle('selected', cur === 'polished');
+    compactBtn.classList.toggle('selected', cur === 'compact');
+  }
+  refreshMenu();
+
+  btn.addEventListener('click', (e)=>{ menu.hidden = !menu.hidden; });
+  polishedBtn.addEventListener('click', ()=>{ localStorage.setItem('mobileLayout_v1','polished'); applyMobileVariant('polished'); refreshMenu(); menu.hidden=true; });
+  compactBtn.addEventListener('click', ()=>{ localStorage.setItem('mobileLayout_v1','compact'); applyMobileVariant('compact'); refreshMenu(); menu.hidden=true; });
+
+  // close when clicking outside
+  document.addEventListener('click', (e)=>{ if (!menu.contains(e.target) && !btn.contains(e.target)) menu.hidden = true; });
+}
+
+// Previously this created a floating mobile layout toggle. We've removed that
+// so do not auto-create the toggle to keep the UI clean.
+// (createMobileLayoutToggle is intentionally not invoked)
+
+// Ensure input fields are scrolled into view on mobile when focused
+(function(){
+  window.addEventListener('focusin', (e) => {
+    try {
+      if (!document.body.classList.contains('is-mobile') && !document.body.classList.contains('mobile-clean')) return;
+      const t = e.target;
+      if (!t) return;
+      const tag = (t.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        // small delay to allow virtual keyboard to appear on mobile
+        setTimeout(() => {
+          try { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { t.scrollIntoView(); }
+        }, 320);
+      }
+    } catch (err) { /* ignore */ }
   });
 })();
 

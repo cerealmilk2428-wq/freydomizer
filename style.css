@@ -1646,6 +1646,401 @@ body.mode-time #back-button { display: none !important; }
 /* Ensure canvases always use css sizing rather than fixed px so JS can scale backing store */
 canvas { max-width: 100%; height: auto; }
 
+/* Mobile-first alternate layout (phones): simplified UI and collapsible side panels */
+@media (max-width: 640px) {
+  body.is-mobile { font-size: 16px; }
+
+  /* Simplify intro / hide heavy decorative elements */
+  .intro-card { padding: 36px 14px 18px; margin: 10px; box-shadow: none; }
+  .intro-card .logo { display: none; }
+  .intro-card .title { font-size: 28px; letter-spacing: 1px; }
+  .intro-card .subtitle { font-size: 14px; }
+  .intro-card .start-btn { padding: 12px 28px; font-size: 22px; }
+
+  /* Home: stack mode buttons vertically, full-width touch targets */
+  .home-options { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+  .mode-button { width: 100%; max-width: 100%; height: auto; padding: 18px; font-size: 18px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+  .mode-button::after { width: 100%; height: 220px; margin: 12px 0 0 0; }
+
+  /* Container becomes full-width, scrollable vertically */
+  .container { padding: 12px; margin: 0; max-width: 100%; }
+
+  /* Wheel mode: stack vertically, wheel full-width square, controls collapsed by default */
+  .wheel-container { flex-direction: column; align-items: center; gap: 10px; padding: 12px; }
+  .wheel-wrap { width: 94vw; max-width: 520px; aspect-ratio: 1 / 1; }
+  .wheel-wrap canvas { width: 100%; height: 100%; }
+
+  /* Make names and wheel-controls collapse to save space */
+  .names-control { width: 94vw; max-width: 520px; overflow: hidden; transition: max-height 260ms ease; }
+  .names-control.collapsed { max-height: 0; padding: 0 0; margin: 0; }
+  .names-control.open { max-height: 420px; }
+
+  .wheel-controls { width: 94vw; max-width: 520px; transition: max-height 260ms ease; }
+  .wheel-controls.collapsed { max-height: 0; overflow: hidden; padding: 0; margin: 0; }
+  .wheel-controls.open { max-height: 420px; }
+
+  /* Toggle buttons for collapsible panels */
+  .names-toggle, .controls-toggle { display: inline-flex; align-items: center; justify-content: space-between; width: 94vw; max-width: 520px; padding: 12px 16px; margin: 6px 0; border-radius: 12px; background: rgba(255,255,255,0.03); color: var(--text); font-weight:700; cursor: pointer; }
+  .names-toggle .caret, .controls-toggle .caret { transform: rotate(0deg); transition: transform 180ms ease; }
+  .names-toggle.open .caret, .controls-toggle.open .caret { transform: rotate(180deg); }
+
+  /* Time / palette panels full width */
+  .time-right, .palette-right-panel, .right { width: 94vw; max-width: 520px; }
+
+  /* Make buttons larger for touch */
+  button, .input-row input { padding: 12px 14px; font-size: 16px; }
+
+  /* Reduce heavy shadows and large borders to avoid clipping on small screens */
+  .home-card, .intro-card, .container { box-shadow: 0 8px 24px rgba(2,17,48,0.5); }
+}
+
+/* Strong mobile polish overrides (narrow phones) */
+@media (max-width: 420px) {
+  /* Ensure body can scroll and nothing is cropped */
+  html, body { height: auto; min-height: 100%; overflow-y: auto; }
+
+  /* Intro card: reduce frame, remove oversized shadows, allow wrapping */
+  .intro-card {
+    margin: 10px !important;
+    width: calc(100% - 20px) !important;
+    height: auto !important;
+    padding: 28px 14px 18px !important;
+    box-shadow: 0 10px 30px rgba(2,67,138,0.5);
+    border-radius: 18px;
+  }
+  .intro-card .title {
+    font-size: clamp(20px, 7vw, 30px) !important;
+    letter-spacing: 1px;
+    line-height: 1.05;
+    text-align: center;
+    display: block;
+    word-break: break-word;
+    hyphens: auto;
+  }
+  .intro-card .logo { display: none !important; }
+  .intro-card .subtitle { display:block; font-size: 13px !important; margin-bottom: 8px; }
+
+  /* Home screen: compress the framed white panel so title doesn't overflow */
+  .home-screen .main-title { font-size: clamp(20px, 6.5vw, 28px) !important; margin-bottom: 18px; text-align:center; }
+
+  /* Mode buttons: full width stacked cards with balanced image sizes */
+  .home-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px; }
+  .mode-button {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 5 / 4;
+    padding: 14px !important;
+    font-size: 16px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.16) !important;
+  }
+  .mode-button::after { width: calc(100% - 32px) !important; height: auto !important; aspect-ratio: 1/1; margin: 12px 0 6px 0 !important; }
+
+  /* Reduce hero white panel inset so the blue frame shows less and title stays inside */
+  .home-card, .container { margin: 12px !important; width: calc(100% - 24px) !important; padding: 40px 14px 18px !important; box-shadow: 0 10px 30px rgba(2,17,48,0.4) !important; }
+
+  /* Wheel layout: make wheel dominant and controls collapsed by default */
+  .wheel-container { padding: 12px !important; gap: 8px !important; }
+  .wheel-wrap { width: 94vw !important; max-width: 380px !important; aspect-ratio: 1 / 1 !important; }
+  .wheel-wrap canvas { width: 100% !important; height: 100% !important; }
+  .names-control, .wheel-controls { width: 94vw !important; max-width: 380px !important; }
+
+  /* Make the pointer overlay not stick outside viewport */
+  .pointer { right: 6px !important; font-size: 20px !important; }
+
+  /* Reduce the huge framed outline used in some modes */
+  .container, .intro-card, .home-card { box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+
+  /* Ensure tutorial canvas fits within overlay on small screens */
+  .tutorial-card { width: min(92vw, 520px); padding: 12px; }
+  .tutorial-demo canvas { width: 84vw; height: auto; max-width: 360px; }
+}
+
+/* Reduce blue frame and add breathing room on very narrow phones */
+@media (max-width: 420px) {
+  /* Make the blue frame (previously a large 14px inset) much smaller so content has more room */
+  .intro-card, .home-card, .container {
+    box-shadow: 0 0 0 6px rgba(2,67,138,0.92) !important;
+    margin: 8px !important;
+    padding-top: 36px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    padding-bottom: 16px !important;
+  }
+
+  /* Give the main title and subtitle extra breathing room so they don't overlap the cards */
+  .intro-card .title { margin-top: 8px !important; margin-bottom: 12px !important; }
+  .home-screen .main-title { margin-top: 6px !important; margin-bottom: 14px !important; }
+  .home-options { padding-top: 16px !important; gap: 12px !important; }
+
+  /* Reduce the swatch preview size inside cards so buttons are visible */
+  .mode-button::after { height: 140px !important; }
+  .mode-button { padding: 12px !important; }
+
+  /* Slightly increase spacing between stacked cards */
+  .home-options { grid-row-gap: 12px; grid-column-gap: 10px; }
+
+  /* Make pointer sit comfortably inside view */
+  .pointer { right: 8px !important; }
+}
+
+/* Extra mobile adjustments: make blue border almost invisible and enable scrolling to inputs */
+@media (max-width: 640px) {
+  /* Make the blue inset extremely thin so content has maximum room */
+  .intro-card, .home-card, .container {
+    box-shadow: 0 0 0 2px rgba(2,67,138,0.9) !important;
+    border-radius: 12px !important;
+  }
+
+  /* Allow the full page to scroll so keyboard doesn't hide inputs */
+  .intro-screen, .home-screen, .container {
+    position: static !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  html, body { height: auto !important; }
+
+  /* Give extra bottom padding so inputs above mobile keyboards remain reachable */
+  .container, .intro-card, .home-card { padding-bottom: max(56px, env(safe-area-inset-bottom, 20px)) !important; }
+
+  /* Ensure names area and controls can expand and be scrolled into view */
+  .names-control, .wheel-controls { max-height: none !important; overflow: visible !important; }
+  .names-control.collapsed { max-height: 0; }
+
+  /* When an input is focused, ensure it's scrolled into view (browser support) */
+  input:focus, textarea:focus, select:focus { scroll-margin-bottom: 120px; }
+}
+
+/* Full mobile redesign: compact, elegant, single-column layout while preserving desktop look */
+body.is-mobile {
+  --frame-inset: 4px; /* very thin blue frame */
+  --panel-radius: 14px;
+  --card-gap: 14px;
+  font-size: 16px;
+}
+
+body.is-mobile { background-position: center top; }
+
+/* Force-hide the heavy intro on mobile and show the home panel instead */
+body.is-mobile .intro-screen { display: none !important; }
+body.is-mobile .home-screen { display: flex !important; align-items: flex-start !important; justify-content: center !important; padding-top: 18px !important; }
+body.is-mobile .home-panel { width: calc(100% - 32px) !important; padding: 18px !important; border-radius: 12px !important; box-shadow: 0 8px 28px rgba(0,0,0,0.12) !important; }
+
+/* Improve contrast and spacing for stacked mode cards */
+body.is-mobile .mode-button { color: #ffffff !important; background: linear-gradient(180deg, #0b66b0, #064a82) !important; box-shadow: 0 12px 28px rgba(0,0,0,0.22) !important; }
+body.is-mobile .mode-button span { color: #ffffff !important; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+
+/* Hide groupmates on mobile to avoid overlap */
+body.is-mobile .groupmates-btn { display: none !important; }
+body.is-mobile .groupmates-panel { display: none !important; }
+
+/* Central white panel becomes compact and centered */
+body.is-mobile .intro-card,
+body.is-mobile .home-card,
+body.is-mobile .container {
+  margin: 12px auto !important;
+  width: calc(100% - 28px) !important;
+  max-width: 720px;
+  padding: 28px 16px !important;
+  border-radius: var(--panel-radius) !important;
+  box-shadow: 0 8px 28px rgba(2,17,48,0.18) !important;
+  background: linear-gradient(180deg,#fff,#fbfbfb) !important;
+}
+
+/* Reduce and center the title; remove oversized hero font/overlaps */
+body.is-mobile .intro-card .title {
+  font-size: clamp(20px, 5.5vw, 28px) !important;
+  letter-spacing: 0.6px;
+  margin: 6px 0 14px 0 !important;
+  text-align: center;
+  text-shadow: none !important;
+}
+body.is-mobile .intro-card .subtitle { display:block; text-align:center; margin-bottom:8px; }
+body.is-mobile .intro-card .logo { display:none !important; }
+
+/* Home options: single-column stacked cards with roomy gaps */
+body.is-mobile .home-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--card-gap);
+  padding: 8px 0 0 0;
+}
+
+body.is-mobile .mode-button {
+  width: 100% !important;
+  height: auto !important;
+  padding: 18px !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  background: linear-gradient(180deg,#0a57b5,#0950a2) !important;
+  color: #001f2b !important;
+  font-size: 18px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.16) !important;
+}
+
+/* Small circular thumbnail on left and text on right for better layout */
+body.is-mobile .mode-button::after {
+  content: '' !important;
+  width: 64px !important;
+  height: 64px !important;
+  margin: 0 !important;
+  background-size: cover !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 -6px rgba(0,0,0,0.06);
+  background-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Replace per-mode images with smaller thumbnails */
+body.is-mobile .mode-button[data-mode="wheel"]::after { background-image: url('wheelofnames.png'); }
+body.is-mobile .mode-button[data-mode="camera"]::after { background-image: url('PickAFace.png'); }
+body.is-mobile .mode-button[data-mode="time"]::after { background-image: url('TickSelect.png'); }
+body.is-mobile .mode-button[data-mode="palette"]::after { background-image: url('PalletePick.png'); }
+
+body.is-mobile .mode-button span { flex: 1; text-align: left; color: #032b3a; font-weight: 800; }
+
+/* Wheel mode: wheel occupies top, controls below full width */
+body.is-mobile .wheel-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px !important;
+}
+body.is-mobile .wheel-wrap { width: 94vw !important; max-width: 520px !important; aspect-ratio: 1 / 1 !important; }
+body.is-mobile canvas { width: 100% !important; height: 100% !important; }
+
+/* Names and controls stack under the wheel and are full-width */
+body.is-mobile .names-control, body.is-mobile .wheel-controls, body.is-mobile .right, body.is-mobile .time-right { width: 94vw !important; max-width: 520px !important; }
+
+/* Make inputs and buttons larger for touch */
+body.is-mobile input, body.is-mobile textarea, body.is-mobile button { font-size: 16px !important; padding: 12px 14px !important; }
+
+/* Add breathing room at bottom so keyboard doesn't cover inputs */
+body.is-mobile .container { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* Reduce heavy decorative rings/shadows that cause visual noise */
+body.is-mobile .palette-swatch, body.is-mobile .mode-button::after { box-shadow: 0 6px 18px rgba(0,0,0,0.12) !important; }
+
+/* Tutorial overlay sizing */
+body.is-mobile .tutorial-card { width: 92vw !important; padding: 12px !important; }
+body.is-mobile .tutorial-demo canvas { width: 88vw !important; max-width: 420px !important; }
+
+/* Clean, authoritative mobile layout - applied when `.mobile-clean` is present on <body> */
+body.mobile-clean {
+  --panel-padding: 18px;
+  --card-gap: 16px;
+}
+
+body.mobile-clean .intro-screen { display: none !important; }
+body.mobile-clean .home-screen { display: flex !important; align-items: flex-start !important; justify-content: center !important; padding: 20px 12px !important; }
+body.mobile-clean .home-panel { width: 100%; max-width: 760px; padding: var(--panel-padding) !important; border-radius: 14px !important; box-shadow: 0 12px 36px rgba(0,0,0,0.12) !important; }
+
+/* Simple, legible title centered */
+body.mobile-clean .main-title { font-size: 22px !important; color: #fff !important; text-align: center; margin: 6px 0 14px 0 !important; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+
+/* Single-column stacked mode cards */
+body.mobile-clean .home-options { display: grid !important; grid-template-columns: 1fr !important; gap: var(--card-gap) !important; padding: 6px 0 0 0 !important; }
+body.mobile-clean .mode-button { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 12px !important; padding: 14px !important; border-radius: 12px !important; font-size: 18px !important; background: linear-gradient(180deg,#0b66b0,#063e6a) !important; color: #fff !important; box-shadow: 0 10px 28px rgba(0,0,0,0.18) !important; }
+body.mobile-clean .mode-button::after { width: 64px !important; height: 64px !important; border-radius: 10px !important; background-size: cover !important; background-position: center; box-shadow: 0 6px 18px rgba(0,0,0,0.14) !important; }
+body.mobile-clean .mode-button span { color: #fff !important; font-weight:800 !important; text-align:left !important; }
+
+/* Wheel view: prominent centered wheel, controls stacked under */
+body.mobile-clean .wheel-container { display:flex !important; flex-direction: column !important; align-items: center !important; gap: 12px !important; padding: 12px !important; }
+body.mobile-clean .wheel-wrap { width: 94vw !important; max-width: 520px !important; aspect-ratio: 1 / 1 !important; }
+body.mobile-clean canvas { width: 100% !important; height: 100% !important; }
+body.mobile-clean .names-control, body.mobile-clean .wheel-controls, body.mobile-clean .right { width: 94vw !important; max-width: 520px !important; }
+
+/* Make inputs easier to tap and visible above keyboards */
+body.mobile-clean input, body.mobile-clean button { font-size: 16px !important; padding: 12px 14px !important; }
+body.mobile-clean .container { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* Hide non-essential chrome on mobile for clarity */
+body.mobile-clean .groupmates-btn, body.mobile-clean .groupmates-panel { display:none !important; }
+
+/* Floating layout toggle removed in clean mobile mode */
+.mobile-layout-toggle, .mobile-layout-menu { display: none !important; }
+
+
+/* Compact mobile layout: minimal UI for quick access (applied when user chooses Compact) */
+body.is-mobile.is-mobile-compact {
+  --panel-radius: 8px;
+}
+
+body.is-mobile.is-mobile-compact .intro-card,
+body.is-mobile.is-mobile-compact .home-card,
+body.is-mobile.is-mobile-compact .container {
+  padding: 12px 12px !important;
+  margin: 8px !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+
+/* Hide decorative title/large logo and keep a small header */
+body.is-mobile.is-mobile-compact .intro-card .logo,
+body.is-mobile.is-mobile-compact .intro-card .title { display: none !important; }
+body.is-mobile.is-mobile-compact .intro-card .subtitle { display:block; text-align:center; font-size:14px; margin:6px 0 8px 0; }
+
+/* Mode list: compact rows with small thumbnail and label */
+body.is-mobile.is-mobile-compact .mode-button {
+  padding: 10px !important;
+  font-size: 16px !important;
+  gap: 10px !important;
+  border-radius: 10px !important;
+}
+body.is-mobile.is-mobile-compact .mode-button::after { width: 48px !important; height: 48px !important; }
+
+/* Wheel mode: show wheel prominently; hide extra notebooks and history */
+body.is-mobile.is-mobile-compact .wheel-container { gap: 8px !important; }
+body.is-mobile.is-mobile-compact .wheel-wrap { width: 96vw !important; max-width: 420px !important; }
+body.is-mobile.is-mobile-compact .names-control .names-list { display: none !important; }
+body.is-mobile.is-mobile-compact .wheel-controls { display: none !important; }
+
+/* Time and palette: compact the side notebooks and hide extra chrome */
+body.is-mobile.is-mobile-compact .time-right, body.is-mobile.is-mobile-compact .palette-right { display: none !important; }
+
+/* Make inputs and the single visible input row easy to reach */
+body.is-mobile.is-mobile-compact .input-row { display:flex; gap:8px; }
+body.is-mobile.is-mobile-compact input { flex:1; }
+
+/* Floating settings toggle button */
+.mobile-layout-toggle {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(180deg,#0a57b5,#0950a2);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 26px rgba(2,17,48,0.3);
+  z-index: 14000;
+  cursor: pointer;
+}
+.mobile-layout-menu {
+  position: fixed;
+  right: 14px;
+  bottom: 78px;
+  width: 220px;
+  background: #fff;
+  color: #012a3a;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.22);
+  padding: 8px;
+  z-index: 14000;
+}
+.mobile-layout-menu button { width:100%; padding:10px; margin:6px 0; border-radius:8px; border:none; cursor:pointer; }
+.mobile-layout-menu .selected { background: linear-gradient(90deg,#00ff9d,#00b8ff); color:#002b3a; font-weight:800; }
+
+
+
 .name-item.anim-2 .letter { animation: anim-wiggle 640ms ease forwards; }
 .name-item.anim-3 .letter { animation: anim-flip 780ms cubic-bezier(.2,.9,.3,1) forwards; }
 .name-item.anim-4 .letter { animation: anim-spin 820ms cubic-bezier(.2,.9,.3,1) forwards; }
@@ -3333,6 +3728,7 @@ body.mode-wheel .left {
   align-items: center;
   justify-content: flex-start;
   gap: 18px;
+  position: relative;
 }
 
 /* Wheel screen layout to match mockup */
@@ -3618,6 +4014,53 @@ body.mode-wheel .left {
 }
 
 .home-panel .main-title { margin: 0 0 18px 0; font-size: 86px; font-weight: 400; }
+
+/* Website download button positioned top-left inside the home panel */
+#website-download-btn {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 1400;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(180deg, #0a57b5, #084a9a);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  #website-download-btn { top: 12px; left: 12px; padding: 8px 10px; }
+}
+
+/* Confirmation modal styles */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.5);
+  z-index: 20000;
+}
+.confirm-overlay[hidden] { display: none; }
+.confirm-card {
+  width: 92%;
+  max-width: 520px;
+  background: #fff;
+  color: #07223a;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.confirm-card h3 { margin: 0 0 8px 0; font-size: 20px; }
+.confirm-card p { margin: 0 0 14px 0; color: #234; }
+.confirm-actions { display:flex; gap:12px; justify-content:flex-end; }
+.confirm-actions button { padding: 8px 12px; border-radius:8px; border:none; cursor:pointer; }
+.confirm-actions button[data-action="cancel"] { background: #f3f6fb; color: #073a5a; }
+.confirm-actions button.primary { background: linear-gradient(180deg, #0a57b5, #084a9a); color: #fff; font-weight:700; }
 
 .home-panel .home-options { width: 100%; display: grid; grid-template-columns: repeat(4, auto); gap: 18px; justify-items:center; justify-content: center; }
 
